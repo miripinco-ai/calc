@@ -33,7 +33,7 @@ p.lead{margin:0 auto;color:var(--mut);max-width:52ch}
 @media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
 label{display:block;font-size:15px;color:var(--mut);margin:0 0 4px}
 input{width:100%;font:inherit;font-size:18px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.big input{font-size:clamp(22px,3.6vw,30px);font-weight:800;min-height:62px;border:2px solid var(--line)}
+.big input{text-align:right;font-size:clamp(22px,3.6vw,30px);font-weight:800;min-height:62px;border:2px solid var(--line)}
 input.src{border-color:var(--acc)!important;border-width:2px}
 input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hint{font-size:14px;color:var(--mut);margin:12px 0 0}
@@ -64,10 +64,10 @@ input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <main class="band" style="padding-top:0"><div class="wrap">
 <section class="card" aria-label="מחשבון">
 <div class="g2">
-<div class="big"><label for="client">הלקוח משלם ₪ (לפני מע"מ)</label><input id="client" type="number" inputmode="decimal" min="0" value="15000"></div>
-<div class="big"><label for="creator">היוצר מקבל ₪ (לפני מע"מ)</label><input id="creator" type="number" inputmode="decimal" min="0" value="12750"></div>
-<div class="big"><label for="com">העמלה שלי ₪</label><input id="com" type="number" inputmode="decimal" min="0" value="2250"></div>
-<div class="big"><label for="off">הצעה ראשונה ללקוח ₪</label><input id="off" type="number" inputmode="decimal" min="0" value="16950"></div>
+<div class="big"><label for="client">הלקוח משלם ₪ (לפני מע"מ)</label><input id="client" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="15,000"></div>
+<div class="big"><label for="creator">היוצר מקבל ₪ (לפני מע"מ)</label><input id="creator" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="12,750"></div>
+<div class="big"><label for="com">העמלה שלי ₪</label><input id="com" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="2,250"></div>
+<div class="big"><label for="off">הצעה ראשונה ללקוח ₪</label><input id="off" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="16,950"></div>
 </div>
 <div class="g3">
 <div><label for="pct">העמלה שלי %</label><input id="pct" type="number" inputmode="decimal" min="0" max="90" value="15"></div>
@@ -103,7 +103,9 @@ const ids=['client','creator','com','off','pct','vat','buf'];
 const amt=['client','creator','com','off'];
 const fmt=x=>Math.round(x).toLocaleString('he-IL')+' ₪';
 const n=x=>Math.round(x).toLocaleString('he-IL');
-const num=k=>parseFloat($(k).value)||0;
+const num=k=>parseFloat(String($(k).value).replace(/[^0-9.]/g,""))||0;
+const grp=x=>Math.round(x).toLocaleString("en-US");
+function live(el){const v=el.value,pos=el.selectionStart??v.length;const d=v.slice(0,pos).replace(/[^0-9.]/g,"").length;const raw=v.replace(/[^0-9.]/g,"");if(raw===""){el.value="";return}const [i,f]=raw.split(".");const out=Number(i||0).toLocaleString("en-US")+(f!==undefined?"."+f:"");el.value=out;let c=0,p=0;while(p<out.length&&c<d){if(/[0-9.]/.test(out[p]))c++;p++}try{el.setSelectionRange(p,p)}catch(e){}}
 let src='client';
 try{const s=JSON.parse(localStorage.getItem('mc-all')||'null');if(s){ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(amt.includes(s.src))src=s.src}}catch(e){}
 function calc(){
@@ -115,7 +117,7 @@ function calc(){
  else c=num('off')/(1+b);
  const r=c*(1-p),m=c*p,o=src==='off'?num('off'):Math.ceil(c*(1+b)/10)*10;
  const vals={client:c,creator:r,com:m,off:o};
- amt.forEach(k=>{if(k!==src)$(k).value=Math.round(vals[k]);$(k).classList.toggle('src',k===src)});
+ amt.forEach(k=>{if(k!==src)$(k).value=grp(vals[k]);$(k).classList.toggle('src',k===src)});
  $('hint').innerHTML={client:'החישוב יוצא מ<b>המחיר ללקוח</b>.',creator:'החישוב יוצא מ<b>הסכום של היוצר</b>. המחיר ללקוח הוא המינימום שאפשר לסגור עליו.',com:'החישוב יוצא מ<b>העמלה שאת רוצה להרוויח</b>.',off:'החישוב יוצא מ<b>ההצעה הראשונה</b>: אם תרדי בכל המרווח, זה המחיר שיישאר.'}[src];
  $('oTot').textContent=fmt(c*(1+v));$('oTotV').textContent='מתוכו מע"מ '+fmt(c*v);
  $('oCrV').textContent=fmt(r*(1+v));$('oCrVV').textContent='מתוכו מע"מ '+fmt(r*v);
@@ -137,7 +139,8 @@ function calc(){
  $('steps').innerHTML=st.map(s=>`<li>${s}</li>`).join('');
  try{const s={src};ids.forEach(k=>s[k]=$(k).value);localStorage.setItem('mc-all',JSON.stringify(s))}catch(e){}
 }
-amt.forEach(k=>$(k).addEventListener('input',()=>{src=k;calc()}));
+amt.forEach(k=>$(k).addEventListener('input',()=>{live($(k));src=k;calc()}));
+amt.forEach(k=>{if($(k).value)$(k).value=grp(num(k))});
 ['pct','vat','buf'].forEach(k=>$(k).addEventListener('input',calc));
 calc();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -1,5 +1,5 @@
 // Keeps the calculator working offline: tries the network first, falls back to the saved copy.
-const CACHE = 'calc-v2';
+const CACHE = 'calc-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
