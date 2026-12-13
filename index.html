@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחשבון עמלה</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#faf3ee">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="עמלה">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#faf3ee;--card:#fff;--ink:#2b2a28;--mut:#6b665f;--line:#e3d8cc;--acc:#ef8a22;--acct:#b35f0c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+header{text-align:center;padding-top:max(28px,env(safe-area-inset-top,0px))}
+.dots{display:flex;direction:ltr;gap:10px;justify-content:center;margin-bottom:18px}
+.dots i{width:14px;height:14px;border-radius:50%;display:block}
+.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 18px}
+h1{font-size:clamp(28px,4.5vw,40px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:20px;margin:0 0 14px;font-weight:800}
+p.lead{margin:0 auto;color:var(--mut);max-width:52ch}
+.card{background:var(--card);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 1px 2px rgba(43,42,40,.06),0 6px 20px rgba(43,42,40,.05)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:15px;color:var(--mut);margin:0 0 4px}
+input{width:100%;font:inherit;font-size:18px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.big input{font-size:clamp(22px,3.6vw,30px);font-weight:800;min-height:62px;border:2px solid var(--line)}
+input.src{border-color:var(--acc)!important;border-width:2px}
+input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:14px;color:var(--mut);margin:12px 0 0}
+.hint b{color:var(--acct)}
+.split{display:flex;height:34px;border-radius:999px;overflow:hidden;margin:20px 0 6px;font-size:13px;font-weight:700}
+.split div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.s1{background:var(--ink);color:var(--bg)}.s2{background:var(--acc);color:var(--ink);min-width:96px;flex:none}
+.tot{background:var(--bg);border-radius:14px;padding:12px 14px}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.fig{border-top:2px solid var(--acc);padding-top:8px}
+.fig span{font-size:14px;color:var(--mut);display:block}
+.fig b{font-size:clamp(24px,3.4vw,34px);font-weight:800;line-height:1.1;display:block}
+.fig small{font-size:13px;color:var(--mut)}
+.steps{margin:0;padding-inline-start:22px}
+.steps li{margin-bottom:8px}
+.steps b{color:var(--acct)}
+.note p{margin:0 0 8px;max-width:70ch}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="dots" aria-hidden="true"><i style="background:#a9d7e4"></i><i style="background:#f3b3d8"></i><i style="background:#f3e24c"></i><i style="background:#ef8a22"></i></div>
+<img class="logo" src="logo.png" alt="Miri Pinco AI Talent & Production">
+<h1>מחשבון עמלה</h1>
+<p class="lead">משנים כל שדה שרוצים, וכל השאר מתעדכן לבד. השדה עם המסגרת הכתומה הוא זה שממנו החישוב יוצא.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="card" aria-label="מחשבון">
+<div class="g2">
+<div class="big"><label for="client">הלקוח משלם ₪ (לפני מע"מ)</label><input id="client" type="number" inputmode="decimal" min="0" value="15000"></div>
+<div class="big"><label for="creator">היוצר מקבל ₪ (לפני מע"מ)</label><input id="creator" type="number" inputmode="decimal" min="0" value="12750"></div>
+<div class="big"><label for="com">העמלה שלי ₪</label><input id="com" type="number" inputmode="decimal" min="0" value="2250"></div>
+<div class="big"><label for="off">הצעה ראשונה ללקוח ₪</label><input id="off" type="number" inputmode="decimal" min="0" value="16950"></div>
+</div>
+<div class="g3">
+<div><label for="pct">העמלה שלי %</label><input id="pct" type="number" inputmode="decimal" min="0" max="90" value="15"></div>
+<div><label for="vat">מע"מ %</label><input id="vat" type="number" inputmode="decimal" min="0" value="18"></div>
+<div><label for="buf">מרווח %</label><input id="buf" type="number" inputmode="decimal" min="0" value="13"></div>
+</div>
+<p class="hint" id="hint"></p>
+
+<div class="split" id="split"></div>
+<div class="tot">
+<div class="fig"><span>הלקוח משלם כולל מע"מ</span><b id="oTot"></b><small id="oTotV"></small></div>
+<div class="fig"><span>להעביר ליוצר כולל מע"מ</span><b id="oCrV"></b><small id="oCrVV"></small></div>
+</div>
+</section>
+
+<section class="card" aria-label="החישוב">
+<h2>החישוב שלב אחר שלב</h2>
+<ol class="steps" id="steps"></ol>
+</section>
+
+<section class="card note">
+<h2>שני כללים</h2>
+<p><b>יש מחיר מהלקוח?</b> מוצאים 15% ממנו (מחלקים ב-10, ומוסיפים עוד חצי מהתוצאה), וזו העמלה. מה שנשאר הולך ליוצר.</p>
+<p><b>יש רק את הסכום של היוצר?</b> מחלקים אותו ב-0.85, וזה המחיר שמבקשים מהלקוח לפחות.</p>
+<p>מע"מ מוסיפים רק בסוף: כופלים ב-1.18.</p>
+</section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['client','creator','com','off','pct','vat','buf'];
+const amt=['client','creator','com','off'];
+const fmt=x=>Math.round(x).toLocaleString('he-IL')+' ₪';
+const n=x=>Math.round(x).toLocaleString('he-IL');
+const num=k=>parseFloat($(k).value)||0;
+let src='client';
+try{const s=JSON.parse(localStorage.getItem('mc-all')||'null');if(s){ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(amt.includes(s.src))src=s.src}}catch(e){}
+function calc(){
+ const pp=Math.min(num('pct'),90),p=pp/100,v=num('vat')/100,b=num('buf')/100,vf=(1+v).toFixed(2),bf=(1+b).toFixed(2),kf=(1-p).toFixed(2);
+ let c;
+ if(src==='client')c=num('client');
+ else if(src==='creator')c=num('creator')/(1-p);
+ else if(src==='com')c=p>0?num('com')/p:0;
+ else c=num('off')/(1+b);
+ const r=c*(1-p),m=c*p,o=src==='off'?num('off'):Math.ceil(c*(1+b)/10)*10;
+ const vals={client:c,creator:r,com:m,off:o};
+ amt.forEach(k=>{if(k!==src)$(k).value=Math.round(vals[k]);$(k).classList.toggle('src',k===src)});
+ $('hint').innerHTML={client:'החישוב יוצא מ<b>המחיר ללקוח</b>.',creator:'החישוב יוצא מ<b>הסכום של היוצר</b>. המחיר ללקוח הוא המינימום שאפשר לסגור עליו.',com:'החישוב יוצא מ<b>העמלה שאת רוצה להרוויח</b>.',off:'החישוב יוצא מ<b>ההצעה הראשונה</b>: אם תרדי בכל המרווח, זה המחיר שיישאר.'}[src];
+ $('oTot').textContent=fmt(c*(1+v));$('oTotV').textContent='מתוכו מע"מ '+fmt(c*v);
+ $('oCrV').textContent=fmt(r*(1+v));$('oCrVV').textContent='מתוכו מע"מ '+fmt(r*v);
+ $('split').innerHTML=`<div class="s1" style="width:${100-pp}%">יוצר ${fmt(r)}</div><div class="s2" style="width:${pp}%">עמלה ${fmt(m)}</div>`;
+ const st=[];
+ if(src==='client'){
+  if(pp===15)st.push(`10% מ-${n(c)}: מחלקים ב-10 = <b>${n(c/10)}</b>`,`5% זה חצי מזה = <b>${n(c/20)}</b>`,`מחברים: ${n(c/10)} + ${n(c/20)} = <b>${n(m)}</b>. זו העמלה שלך`);
+  else st.push(`${n(c)} × ${p} = <b>${n(m)}</b>. זו העמלה שלך`);
+  st.push(`${n(c)} − ${n(m)} = <b>${n(r)}</b>. זה מה שהיוצר מקבל לפני מע"מ`);
+ }else if(src==='creator'){
+  st.push(`מכל 100 ₪ שהלקוח משלם, ${100-pp} ליוצר ו-${pp} לך`,`${n(r)} ÷ ${kf} = <b>${n(c)}</b>. זה המחיר ללקוח`,`${n(c)} − ${n(r)} = <b>${n(m)}</b>. זו העמלה שלך`);
+ }else if(src==='com'){
+  st.push(`העמלה היא ${pp}% מהמחיר ללקוח, אז מחלקים: ${n(m)} ÷ ${p} = <b>${n(c)}</b>. זה המחיר ללקוח`,`${n(c)} − ${n(m)} = <b>${n(r)}</b>. זה מה שהיוצר מקבל לפני מע"מ`);
+ }else{
+  st.push(`${n(o)} ÷ ${bf} = <b>${n(c)}</b>. זה המחיר ללקוח אחרי שיורדים בכל המרווח`,`${n(c)} × ${p} = <b>${n(m)}</b>. זו העמלה שלך`,`${n(c)} − ${n(m)} = <b>${n(r)}</b>. זה מה שהיוצר מקבל לפני מע"מ`);
+ }
+ if(src!=='off')st.push(`הצעה ראשונה: ${n(c)} × ${bf} ומעגלים למעלה לעשרות = <b>${n(o)}</b>`);
+ st.push(`${n(r)} × ${vf} = <b>${n(r*(1+v))}</b>. זה מה שמעבירים ליוצר כולל מע"מ`,`${n(c)} × ${vf} = <b>${n(c*(1+v))}</b>. זה מה שהלקוח משלם כולל מע"מ`);
+ $('steps').innerHTML=st.map(s=>`<li>${s}</li>`).join('');
+ try{const s={src};ids.forEach(k=>s[k]=$(k).value);localStorage.setItem('mc-all',JSON.stringify(s))}catch(e){}
+}
+amt.forEach(k=>$(k).addEventListener('input',()=>{src=k;calc()}));
+['pct','vat','buf'].forEach(k=>$(k).addEventListener('input',calc));
+calc();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
