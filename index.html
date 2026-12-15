@@ -29,7 +29,7 @@ h2{font-size:20px;margin:0 0 14px;font-weight:800}
 p.lead{margin:0 auto;color:var(--mut);max-width:52ch}
 .card{background:var(--card);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 1px 2px rgba(43,42,40,.06),0 6px 20px rgba(43,42,40,.05)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px}
 @media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
 label{display:block;font-size:15px;color:var(--mut);margin:0 0 4px}
 input{width:100%;font:inherit;font-size:18px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -73,6 +73,7 @@ input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div><label for="pct">העמלה שלי %</label><input id="pct" type="number" inputmode="decimal" min="0" max="90" value="15"></div>
 <div><label for="vat">מע"מ %</label><input id="vat" type="number" inputmode="decimal" min="0" value="18"></div>
 <div><label for="buf">מרווח %</label><input id="buf" type="number" inputmode="decimal" min="0" value="13"></div>
+<div><label for="min">עמלה מינימלית ₪</label><input id="min" type="number" inputmode="decimal" min="0" value="1000"></div>
 </div>
 <p class="hint" id="hint"></p>
 
@@ -89,9 +90,10 @@ input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </section>
 
 <section class="card note">
-<h2>שני כללים</h2>
+<h2>שלושה כללים</h2>
 <p><b>יש מחיר מהלקוח?</b> מוצאים 15% ממנו (מחלקים ב-10, ומוסיפים עוד חצי מהתוצאה), וזו העמלה. מה שנשאר הולך ליוצר.</p>
 <p><b>יש רק את הסכום של היוצר?</b> מחלקים אותו ב-0.85, וזה המחיר שמבקשים מהלקוח לפחות.</p>
+<p><b>העמלה אף פעם לא יורדת מ-1,000 ₪.</b> אם 15% יוצאים פחות, העמלה היא 1,000 וכל השאר הולך ליוצר. כשמתחילים מהסכום של היוצר: המחיר ללקוח = הסכום של היוצר + 1,000.</p>
 <p>מע"מ מוסיפים רק בסוף: כופלים ב-1.18.</p>
 </section>
 </div></main>
@@ -99,7 +101,7 @@ input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const ids=['client','creator','com','off','pct','vat','buf'];
+const ids=['client','creator','com','off','pct','vat','buf','min'];
 const amt=['client','creator','com','off'];
 const fmt=x=>Math.round(x).toLocaleString('he-IL')+' ₪';
 const n=x=>Math.round(x).toLocaleString('he-IL');
@@ -110,29 +112,41 @@ let src='client';
 try{const s=JSON.parse(localStorage.getItem('mc-all')||'null');if(s){ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(amt.includes(s.src))src=s.src}}catch(e){}
 function calc(){
  const pp=Math.min(num('pct'),90),p=pp/100,v=num('vat')/100,b=num('buf')/100,vf=(1+v).toFixed(2),bf=(1+b).toFixed(2),kf=(1-p).toFixed(2);
- let c;
- if(src==='client')c=num('client');
- else if(src==='creator')c=num('creator')/(1-p);
- else if(src==='com')c=p>0?num('com')/p:0;
- else c=num('off')/(1+b);
- const r=c*(1-p),m=c*p,o=src==='off'?num('off'):Math.ceil(c*(1+b)/10)*10;
+ const mn=num('min');
+ let c,m;
+ if(src==='client'){c=num('client');m=Math.max(c*p,mn)}
+ else if(src==='creator'){const r0=num('creator');c=Math.max(p<1?r0/(1-p):r0,r0+mn);m=c-r0}
+ else if(src==='com'){m=Math.max(num('com'),mn);c=p>0?m/p:m}
+ else{c=num('off')/(1+b);m=Math.max(c*p,mn)}
+ const r=c-m,o=src==='off'?num('off'):Math.ceil(c*(1+b)/10)*10;
+ const on=c*p<mn-0.5;
  const vals={client:c,creator:r,com:m,off:o};
  amt.forEach(k=>{if(k!==src)$(k).value=grp(vals[k]);$(k).classList.toggle('src',k===src)});
- $('hint').innerHTML={client:'החישוב יוצא מ<b>המחיר ללקוח</b>.',creator:'החישוב יוצא מ<b>הסכום של היוצר</b>. המחיר ללקוח הוא המינימום שאפשר לסגור עליו.',com:'החישוב יוצא מ<b>העמלה שאת רוצה להרוויח</b>.',off:'החישוב יוצא מ<b>ההצעה הראשונה</b>: אם תרדי בכל המרווח, זה המחיר שיישאר.'}[src];
+ let h={client:'החישוב יוצא מ<b>המחיר ללקוח</b>.',creator:'החישוב יוצא מ<b>הסכום של היוצר</b>. המחיר ללקוח הוא המינימום שאפשר לסגור עליו.',com:'החישוב יוצא מ<b>העמלה שאת רוצה להרוויח</b>.',off:'החישוב יוצא מ<b>ההצעה הראשונה</b>: אם תרדי בכל המרווח, זה המחיר שיישאר.'}[src];
+ if(src==='com'&&num('com')<mn)h+=`<br>העמלה לא יכולה לרדת מ-<b>${n(mn)} ₪</b>, אז החישוב נעשה לפי ${n(mn)}.`;
+ else if(on)h+=`<br>הופעלה <b>העמלה המינימלית</b>: ${pp}% היו יוצאים רק ${fmt(c*p)}, אז העמלה היא ${fmt(mn)}.`;
+ if(r<0)h+='<br>המחיר ללקוח נמוך מהעמלה המינימלית, ולא נשאר כלום ליוצר.';
+ $('hint').innerHTML=h;
  $('oTot').textContent=fmt(c*(1+v));$('oTotV').textContent='מתוכו מע"מ '+fmt(c*v);
  $('oCrV').textContent=fmt(r*(1+v));$('oCrVV').textContent='מתוכו מע"מ '+fmt(r*v);
- $('split').innerHTML=`<div class="s1" style="width:${100-pp}%">יוצר ${fmt(r)}</div><div class="s2" style="width:${pp}%">עמלה ${fmt(m)}</div>`;
+ const sh=c>0?Math.min(100,Math.max(0,m/c*100)):pp;
+ $('split').innerHTML=`<div class="s1" style="width:${100-sh}%">יוצר ${fmt(r)}</div><div class="s2" style="width:${sh}%">עמלה ${fmt(m)}</div>`;
  const st=[];
+ const minStep=`${pp}% יוצאים ${n(c*p)}, פחות מ-${n(mn)}, אז העמלה עולה למינימום: <b>${n(mn)}</b>`;
  if(src==='client'){
-  if(pp===15)st.push(`10% מ-${n(c)}: מחלקים ב-10 = <b>${n(c/10)}</b>`,`5% זה חצי מזה = <b>${n(c/20)}</b>`,`מחברים: ${n(c/10)} + ${n(c/20)} = <b>${n(m)}</b>. זו העמלה שלך`);
-  else st.push(`${n(c)} × ${p} = <b>${n(m)}</b>. זו העמלה שלך`);
+  if(pp===15)st.push(`10% מ-${n(c)}: מחלקים ב-10 = <b>${n(c/10)}</b>`,`5% זה חצי מזה = <b>${n(c/20)}</b>`,`מחברים: ${n(c/10)} + ${n(c/20)} = <b>${n(c*p)}</b>${on?'':'. זו העמלה שלך'}`);
+  else st.push(`${n(c)} × ${p} = <b>${n(c*p)}</b>${on?'':'. זו העמלה שלך'}`);
+  if(on)st.push(minStep);
   st.push(`${n(c)} − ${n(m)} = <b>${n(r)}</b>. זה מה שהיוצר מקבל לפני מע"מ`);
  }else if(src==='creator'){
-  st.push(`מכל 100 ₪ שהלקוח משלם, ${100-pp} ליוצר ו-${pp} לך`,`${n(r)} ÷ ${kf} = <b>${n(c)}</b>. זה המחיר ללקוח`,`${n(c)} − ${n(r)} = <b>${n(m)}</b>. זו העמלה שלך`);
+  if(on)st.push(`לפי האחוזים: ${n(r)} ÷ ${kf} = ${n(r/(1-p))}, והעמלה הייתה יוצאת רק ${n(r/(1-p)-r)}`,`העמלה המינימלית היא ${n(mn)}, אז מוסיפים אותה לסכום של היוצר: ${n(r)} + ${n(mn)} = <b>${n(c)}</b>. זה המחיר ללקוח`);
+  else st.push(`מכל 100 ₪ שהלקוח משלם, ${100-pp} ליוצר ו-${pp} לך`,`${n(r)} ÷ ${kf} = <b>${n(c)}</b>. זה המחיר ללקוח`,`${n(c)} − ${n(r)} = <b>${n(m)}</b>. זו העמלה שלך`);
  }else if(src==='com'){
   st.push(`העמלה היא ${pp}% מהמחיר ללקוח, אז מחלקים: ${n(m)} ÷ ${p} = <b>${n(c)}</b>. זה המחיר ללקוח`,`${n(c)} − ${n(m)} = <b>${n(r)}</b>. זה מה שהיוצר מקבל לפני מע"מ`);
  }else{
-  st.push(`${n(o)} ÷ ${bf} = <b>${n(c)}</b>. זה המחיר ללקוח אחרי שיורדים בכל המרווח`,`${n(c)} × ${p} = <b>${n(m)}</b>. זו העמלה שלך`,`${n(c)} − ${n(m)} = <b>${n(r)}</b>. זה מה שהיוצר מקבל לפני מע"מ`);
+  st.push(`${n(o)} ÷ ${bf} = <b>${n(c)}</b>. זה המחיר ללקוח אחרי שיורדים בכל המרווח`,`${n(c)} × ${p} = <b>${n(c*p)}</b>${on?'':'. זו העמלה שלך'}`);
+  if(on)st.push(minStep);
+  st.push(`${n(c)} − ${n(m)} = <b>${n(r)}</b>. זה מה שהיוצר מקבל לפני מע"מ`);
  }
  if(src!=='off')st.push(`הצעה ראשונה: ${n(c)} × ${bf} ומעגלים למעלה לעשרות = <b>${n(o)}</b>`);
  st.push(`${n(r)} × ${vf} = <b>${n(r*(1+v))}</b>. זה מה שמעבירים ליוצר כולל מע"מ`,`${n(c)} × ${vf} = <b>${n(c*(1+v))}</b>. זה מה שהלקוח משלם כולל מע"מ`);
@@ -141,7 +155,8 @@ function calc(){
 }
 amt.forEach(k=>$(k).addEventListener('input',()=>{live($(k));src=k;calc()}));
 amt.forEach(k=>{if($(k).value)$(k).value=grp(num(k))});
-['pct','vat','buf'].forEach(k=>$(k).addEventListener('input',calc));
+['pct','vat','buf','min'].forEach(k=>$(k).addEventListener('input',calc));
+$('com').addEventListener('blur',()=>{if(src==='com'&&num('com')<num('min')){$('com').value=grp(num('min'));calc()}});
 calc();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
